@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Quick F&O trade profit and loss calculator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>F&O Trade Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1b2a3e;--text:#f3f6fb;--muted:#9eacc0;--line:#2b3b51;--green:#32d296;--red:#ff7272;--accent:#7ca8ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#111d30 0%,var(--bg) 48%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;padding:14px 15px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+header{margin:4px 2px 12px}
+.kicker{font-size:11px;letter-spacing:1.7px;color:var(--accent);font-weight:800;text-transform:uppercase}
+h1{font-size:27px;line-height:1.15;margin:7px 0 6px;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:13px}
+.card{background:rgba(20,31,48,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:13px 0;box-shadow:0 12px 35px #0002}
+label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin:0 0 7px}
+.field{margin-bottom:15px}
+input{width:100%;height:51px;border:1px solid #34465f;border-radius:12px;background:#0e1929;color:var(--text);padding:0 14px;font-size:18px;font-weight:650;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7ca8ff20}
+input::placeholder{color:#62738a;font-weight:450}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.charge-wrap{display:flex;align-items:center;gap:8px}
+.currency{color:var(--muted);font-size:14px}
+.charge-note{font-size:11px;color:var(--muted);margin-top:6px}
+.result{padding:20px}
+.sticky-result{position:sticky;top:0;z-index:20;padding:12px 16px;margin:0 0 12px;background:rgba(20,31,48,.97);backdrop-filter:blur(14px);box-shadow:0 8px 24px #0005}
+.sticky-result .net{font-size:30px;margin:2px 0 0}
+.sticky-result .result-caption{font-size:11px}
+.sticky-result .result-top{font-size:11px}
+.details-result{margin-top:13px}
+.result-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}
+.net{font-size:38px;font-weight:850;letter-spacing:-1px;margin:7px 0 2px;word-break:break-word}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.result-caption{font-size:12px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+.row span:first-child{color:var(--muted)}
+.row strong{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:11px}
+.actions{display:flex;gap:10px;margin-top:14px}
+button{border:0;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:750;cursor:pointer}
+.primary{background:var(--accent);color:#071326;flex:1}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.foot{font-size:11px;line-height:1.55;color:var(--muted);padding:5px 3px 18px}
+@media(max-width:360px){.grid{gap:9px}.card{padding:15px}.net{font-size:33px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Quick trading tool</div>
+  <h1>F&O Trade Calculator</h1>
+  <div class="sub">Enter your buy, sell and quantity. Get your estimated net P&amp;L instantly.</div>
+</header>
+
+<section class="card result sticky-result" aria-live="polite">
+  <div class="result-top"><span>NET PROFIT / LOSS</span><span class="pill" id="status">Waiting for inputs</span></div>
+  <div class="net" id="net">₹0.00</div>
+  <div class="result-caption" id="caption">Enter your trade details to calculate.</div>
+</section>
+
+<section class="card">
+  <div class="grid">
+    <div class="field">
+      <label for="buy">BUY PRICE (₹)</label>
+      <input id="buy" type="number" inputmode="decimal" min="0" step="0.05" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="sell">SELL PRICE (₹)</label>
+      <input id="sell" type="number" inputmode="decimal" min="0" step="0.05" placeholder="0.00">
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field">
+      <label for="qty">QUANTITY</label>
+      <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 75">
+    </div>
+    <div class="field">
+      <label for="charges">TOTAL CHARGES (₹)</label>
+      <input id="charges" type="number" inputmode="decimal" min="0" step="0.01" value="60">
+      <div class="charge-note">Default ₹60 • change whenever needed</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="calculate" type="button">Calculate P&amp;L</button>
+    <button class="secondary" id="reset" type="button">Reset</button>
+  </div>
+</section>
+
+<section class="card result details-result">
+  <div class="result-top"><span>TRADE BREAKDOWN</span><span class="pill">Details</span></div>
+  <hr>
+  <div class="row"><span>Buy value</span><strong id="buyValue">₹0.00</strong></div>
+  <div class="row"><span>Sell value</span><strong id="sellValue">₹0.00</strong></div>
+  <div class="row"><span>Gross P&amp;L</span><strong id="gross">₹0.00</strong></div>
+  <div class="row"><span>Charges deducted</span><strong id="chargeOut">₹60.00</strong></div>
+  <div class="row"><span>Break-even sell price</span><strong id="breakeven">—</strong></div>
+  <div class="row"><span>Net return on buy value</span><strong id="roi">—</strong></div>
+</section>
+<div class="foot">
+  <strong>Calculation:</strong> (Sell price × quantity) − (Buy price × quantity) − total charges.
+  This version is for a buy-first, sell-later trade. ₹60 is your editable estimated round-trip charge, not a guaranteed broker fee. Actual charges vary by executed orders, contract, exchange and applicable taxes. An unexecuted exit is not included as an executed sell.
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => '₹' + n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calculate(){
+  const buy = Number($('buy').value);
+  const sell = Number($('sell').value);
+  const qty = Number($('qty').value);
+  const charges = Number($('charges').value);
+  const valid = $('buy').value !== '' && $('sell').value !== '' && $('qty').value !== '' && $('charges').value !== '' &&
+    Number.isFinite(buy) && Number.isFinite(sell) && Number.isFinite(qty) && Number.isFinite(charges) &&
+    buy >= 0 && sell >= 0 && qty > 0 && charges >= 0;
+  if(!valid){
+    $('status').textContent='Check inputs';
+    $('caption').textContent='Enter valid buy price, sell price, quantity and charges.';
+    return;
+  }
+  const buyValue=buy*qty, sellValue=sell*qty, gross=sellValue-buyValue, net=gross-charges;
+  const breakeven=buy+(charges/qty);
+  const roi=buyValue>0?(net/buyValue)*100:null;
+  $('net').textContent=(net<0?'-':'')+money(Math.abs(net));
+  $('net').className='net '+(net>0?'positive':net<0?'negative':'');
+  $('status').textContent=net>0?'Profit':net<0?'Loss':'Break-even';
+  $('caption').textContent=qty.toLocaleString('en-IN')+' units • Based on the values entered';
+  $('buyValue').textContent=money(buyValue);
+  $('sellValue').textContent=money(sellValue);
+  $('gross').textContent=(gross<0?'-':'')+money(Math.abs(gross));
+  $('chargeOut').textContent=money(charges);
+  $('breakeven').textContent=money(breakeven);
+  $('roi').textContent=roi===null?'—':roi.toFixed(2)+'%';
+}
+['buy','sell','qty','charges'].forEach(id=>$(id).addEventListener('input',calculate));
+$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{
+  ['buy','sell','qty'].forEach(id=>$(id).value='');
+  $('charges').value='60';
+  $('net').textContent='₹0.00';$('net').className='net';
+  $('status').textContent='Waiting for inputs';$('caption').textContent='Enter your trade details to calculate.';
+  ['buyValue','sellValue','gross'].forEach(id=>$(id).textContent='₹0.00');
+  $('chargeOut').textContent='₹60.00';$('breakeven').textContent='—';$('roi').textContent='—';
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
