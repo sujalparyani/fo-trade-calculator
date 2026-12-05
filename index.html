@@ -56,6 +56,9 @@ button{border:0;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:
   <div class="kicker">Quick trading tool</div>
   <h1>F&O Trade Calculator</h1>
   <div class="sub">Enter your buy, sell and quantity. Get your estimated net P&amp;L instantly.</div>
+  <div class="actions" style="margin-top:12px">
+    <button class="secondary" id="share" type="button">↗ Share calculator</button>
+  </div>
 </header>
 
 <section class="card result sticky-result" aria-live="polite">
@@ -102,9 +105,18 @@ button{border:0;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:
   <div class="row"><span>Break-even sell price</span><strong id="breakeven">—</strong></div>
   <div class="row"><span>Net return on buy value</span><strong id="roi">—</strong></div>
 </section>
+<section class="card" aria-label="About this calculator">
+  <div class="result-top"><span>ABOUT THIS CALCULATOR</span><span class="pill">Independent project</span></div>
+  <p style="font-size:13px;line-height:1.6;color:var(--muted);margin:12px 0 8px">Made by <strong style="color:var(--text)">Sujal</strong> as a simple tool for traders to estimate F&amp;O trade profit and loss.</p>
+  <p style="font-size:12px;line-height:1.6;color:var(--muted);margin:0">An independent personal project. Not affiliated with Groww, NSE or BSE.</p>
+  <div class="actions">
+    <a class="secondary" href="https://github.com/sujalparyani/fo-trade-calculator" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700">View source on GitHub ↗</a>
+  </div>
+</section>
 <div class="foot">
-  <strong>Calculation:</strong> (Sell price × quantity) − (Buy price × quantity) − total charges.
-  This version is for a buy-first, sell-later trade. ₹60 is your editable estimated round-trip charge, not a guaranteed broker fee. Actual charges vary by executed orders, contract, exchange and applicable taxes. An unexecuted exit is not included as an executed sell.
+  <strong>Calculation:</strong> Net P&amp;L = (Sell price × quantity) − (Buy price × quantity) − total charges.
+  This calculator assumes a buy-first, sell-later trade. The default ₹60 is an editable estimate, not a guaranteed broker fee. Actual charges depend on executed orders, contract, exchange, applicable taxes and broker pricing. Unexecuted orders are not included as completed trades.
+  <br><br><strong>Disclaimer:</strong> This tool is for educational and estimation purposes only. It is not investment advice, a trading recommendation or a substitute for your broker's contract note. Verify all charges and trade details independently. Trading in F&amp;O involves substantial risk.
 </div>
 </main>
 <script>
@@ -146,6 +158,28 @@ $('reset').addEventListener('click',()=>{
   $('status').textContent='Waiting for inputs';$('caption').textContent='Enter your trade details to calculate.';
   ['buyValue','sellValue','gross'].forEach(id=>$(id).textContent='₹0.00');
   $('chargeOut').textContent='₹60.00';$('breakeven').textContent='—';$('roi').textContent='—';
+});
+$('share').addEventListener('click', async () => {
+  const shareData = {
+    title: 'F&O Trade Calculator',
+    text: 'Try this free F&O trade P&L calculator.',
+    url: window.location.href
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(window.location.href);
+      $('share').textContent = 'Link copied ✓';
+      setTimeout(() => $('share').textContent = '↗ Share calculator', 2200);
+    } else {
+      window.prompt('Copy this calculator link:', window.location.href);
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      window.prompt('Copy this calculator link:', window.location.href);
+    }
+  }
 });
 </script>
 <script>
